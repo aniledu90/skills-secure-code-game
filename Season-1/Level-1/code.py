@@ -13,21 +13,26 @@ Follow the instructions below to get started:
 
 from collections import namedtuple
 
+MAX_AMOUNT = 1e6
+MAX_AMOUNT_LIMIT = 1e18
 Order = namedtuple('Order', 'id, items')
 Item = namedtuple('Item', 'type, description, amount, quantity')
 
 def validorder(order: Order):
-    net = 0
-
+    net = 0.0
+    payable = 0.0
     for item in order.items:
         if item.type == 'payment':
-            net += item.amount
+            if abs(item.amount) < MAX_AMOUNT_LIMIT:
+                net += round(item.amount,0)
         elif item.type == 'product':
-            net -= item.amount * item.quantity
+            payable -= round(item.amount,0) * round(item.quantity,0)
         else:
             return "Invalid item type: %s" % item.type
-
-    if net != 0:
-        return "Order ID: %s - Payment imbalance: $%0.2f" % (order.id, net)
+    
+    if abs(payable) > MAX_AMOUNT:
+       return 'Total amount payable for an order exceeded'
+    if (net + payable) != 0 or (net + payable) != 0.0:
+        return "Order ID: %s - Payment imbalance: $%0.2f" % (order.id, net + payable)
     else:
         return "Order ID: %s - Full payment received!" % order.id
